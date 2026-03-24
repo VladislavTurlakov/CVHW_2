@@ -7,7 +7,8 @@ import sys
 
 # Сортировка углов прямоугольника
 def order_points(points):
-
+    """Упорядочивает четыре точки в строго определенном порядке"""
+    
     rect = np.zeros((4,2), dtype="float32")
 
     s = points.sum(axis=1)
@@ -22,6 +23,7 @@ def order_points(points):
 
 # Автоматический поиск экрана
 def detect_tv_screen(image):
+    """Обнаруживает экран телевизора/монитора на изображении"""
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     blur = cv2.GaussianBlur(gray, (5,5), 0)
@@ -52,7 +54,8 @@ def detect_tv_screen(image):
 
 # Наложение изображения
 def warp_image(base, overlay, dst_points):
-
+    """Выполняет перспективное преобразование накладываемого изображения
+    и вставляет его в базовое изображение в указанной области"""
     h, w = overlay.shape[:2]
 
     src_points = np.array([
@@ -75,6 +78,7 @@ def warp_image(base, overlay, dst_points):
 
 # Режим фото -> фото
 def photo_mode():
+    """Находим экран на фото и вставляет в него изображение слайда"""
 
     photo_path = input("Введите путь к фото c экраном: ")
     slide_path = input("Введите путь к изображению слайда: ")
@@ -82,6 +86,7 @@ def photo_mode():
     photo = cv2.imread(photo_path)
     slide = cv2.imread(slide_path)
 
+    # проверяем, успешно ли загрузились оба изображения
     if photo is None or slide is None:
         print("Ошибка загрузки файлов")
         return
@@ -91,17 +96,19 @@ def photo_mode():
     if points is None:
         print("Экран не найден")
         return
-
+    
+    # накладываем изображение слайда на область экрана с учетом перспективы
     result = warp_image(photo, slide, points)
     cv2.imshow("Result", result)
     cv2.imwrite("result_photo.jpg", result)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
 
-    print("Сохранено: result_photo.jpg")
+    print("Сохранено как result_photo.jpg")
 
 # Режим видео -> видео
 def video_mode():
+    """В каждом кадре видеоролика находим экран и вставляет изображение слайда"""
 
     video_path = input("Введите путь к видео телевизора: ")
     slide_path = input("Введите путь к изображению слайда: ")
@@ -113,6 +120,7 @@ def video_mode():
         print("Ошибка загрузки слайда")
         return
 
+    # получаем параметры исходного видео
     fps = cap.get(cv2.CAP_PROP_FPS)
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -121,6 +129,7 @@ def video_mode():
 
     last_points = None
 
+    # основной цикл обработки кадров
     while True:
         ret, frame = cap.read()
         
@@ -129,10 +138,10 @@ def video_mode():
 
         points = detect_tv_screen(frame)
 
-        if points is None:
+        if points is None: # если экран не найден, используем координаты из предыдущего кадра
             points = last_points
         else:
-            last_points = points
+            last_points = points # если экран найден, сохраняем координаты для следующих кадров
 
         if points is not None:
             frame = warp_image(frame, slide, points)
@@ -150,7 +159,7 @@ def video_mode():
     writer.release()
     cv2.destroyAllWindows()
 
-    print("Видео сохранено: result_video.mp4")
+    print("Видео сохранено как result_video.mp4")
 
 # Главное меню
 def main():
@@ -163,10 +172,8 @@ def main():
 
     if mode == "1":
         photo_mode()
-
     elif mode == "2":
         video_mode()
-
     else:
         print("Неверный режим")
         sys.exit()
