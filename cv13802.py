@@ -47,7 +47,6 @@ def detect_tv_screen(image):
 
     if screen is None:
         return None
-
     points = screen.reshape(4,2).astype(np.float32)
 
     return order_points(points)
@@ -66,7 +65,6 @@ def warp_image(base, overlay, dst_points):
     ], dtype=np.float32)
 
     H, _ = cv2.findHomography(src_points, dst_points)
-
     warped = cv2.warpPerspective(overlay, H, (base.shape[1], base.shape[0]))
 
     mask = np.zeros(base.shape[:2], dtype=np.uint8)
@@ -126,7 +124,6 @@ def video_mode():
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
     writer = cv2.VideoWriter("result_video.mp4", cv2.VideoWriter_fourcc(*'mp4v'), fps, (width, height))
-
     last_points = None
 
     # основной цикл обработки кадров
@@ -147,9 +144,7 @@ def video_mode():
             frame = warp_image(frame, slide, points)
 
         cv2.imshow("Result", frame)
-
         writer.write(frame)
-
         key = cv2.waitKey(25) & 0xFF
 
         if key == 27 or key == ord('q'):
@@ -164,7 +159,7 @@ def video_mode():
 # Главное меню
 def main():
 
-    print("===== Замена экрана =====")
+    print("Замена экрана")
     print("1 - Фото → Фото")
     print("2 - Видео → Видео")
 
